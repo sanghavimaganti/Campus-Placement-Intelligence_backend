@@ -1,3 +1,4 @@
-# Ensure GitHub Linguist classifies the backend source as Java.
+# Exclude non-source files from GitHub language statistics.
+* linguist-detectable=false
+# Count all Java backend source files as Java.
 *.java linguist-language=Java linguist-detectable=true
-*.csv linguist-detectable=false
