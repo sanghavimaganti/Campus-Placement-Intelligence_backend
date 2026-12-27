@@ -1,21 +1,22 @@
-FROM python:3.11-slim
-
+# Stage 1: Build Spring Boot JAR with Maven + Java 21
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
 WORKDIR /app
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    default-libmysqlclient-dev \
-    pkg-config \
-    && rm -rf /var/lib/apt/lists/*
+COPY src ./src
+RUN mvn clean package -DskipTests -B
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Stage 2: Lightweight Java 21 JRE Runtime
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
 
-COPY . .
+RUN mkdir -p /app/data
+
+COPY --from=builder /app/target/campus-placement-backend-2.0.0.jar app.jar
 
 EXPOSE 8000
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/./urandom"
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Dserver.port=${PORT:-8000} -jar app.jar"]

@@ -1,56 +1,54 @@
-# Campus Placement Intelligence & Eligibility Dashboard - Backend
+# Campus Placement Intelligence & Eligibility Dashboard - Java Backend
 
-High-performance REST API built with **FastAPI**, **Pandas**, and **SQLAlchemy** for automated student campus placement screening, predictive readiness scoring, company criteria matching, and real-time analytics.
+High-performance enterprise REST API built with **Java 21**, **Spring Boot 3.4**, **Spring Data JPA**, **Spring Security (BCrypt + JWT)**, **Caffeine Cache**, and **Apache POI** for campus placement screening, predictive readiness scoring, company cutoff matching, application workflow management, and real-time analytics.
+
+---
+
+## Tech Stack (Java Full Stack)
+
+- **Runtime**: Java 21 LTS (with Virtual Threads enabled)
+- **Framework**: Spring Boot 3.4.1 (Spring Web, Spring Data JPA, Spring Security, Validation, Actuator)
+- **Caching**: Caffeine high-speed in-memory cache (`analyticsSummary`) with automatic eviction on mutations
+- **Exports & Imports**: Apache POI 5.3 (`.xlsx` styled workbooks & import) + Apache Commons CSV
+- **API Docs**: SpringDoc OpenAPI 3 / Swagger UI at `/docs`
+- **Database**: Embedded H2 (zero-config default) + PostgreSQL & MySQL production support via `DATABASE_URL`
 
 ---
 
 ## Key Features
 
-- **Multi-Criteria Eligibility Filter Engine**:
-  - Filter students dynamically by CGPA, 10th & 12th marks, active backlogs, historical backlogs, branches, required skills, and gender.
-  - Detailed diagnostic feedback: Explains exactly why a student was disqualified.
-- **AI Placement Readiness Score (0-100)**:
-  - Multi-factor evaluation across academics, backlogs, technical projects, internships, and certifications.
-- **Skill Gap & Simulator Analysis**:
-  - Compares student skills against target company requirements with actionable recommendations.
-- **Real-Time Analytics & KPIs**:
-  - Department-wise placement and eligibility breakdown.
-  - CGPA bracket distributions & backlogs charts.
-  - Top in-demand campus skills aggregation.
-- **One-Click Export**:
-  - Export filtered lists directly to styled **Excel (.xlsx)** and **CSV**.
-- **Bulk Student Upload**:
-  - Upload entire student cohorts via CSV or Excel with instant validation and DB sync.
-- **Dual Database Support**:
-  - Zero-config portable **SQLite** out-of-the-box.
-  - Production **MySQL** and **PostgreSQL** support via `DATABASE_URL`.
+- **Multi-Criteria Eligibility Filter Engine** (`POST /api/eligibility/evaluate`):
+  - Dynamic screening across CGPA, 10th/12th marks, active & historical backlogs, branches, gender diversity, and skills.
+- **AI Placement Readiness Score & Pillar Insights** (`GET /api/analytics/student-insights/{id}`):
+  - Cohort rank, percentile, 5-pillar score breakdown, and personalized drive recommendations.
+- **Application Pipeline Workflow** (`PATCH /api/applications/{id}/status`):
+  - TPO Admins advance applicants (`Applied` -> `Shortlisted` -> `Interview Scheduled` -> `Selected` / `Rejected`) with automatic student placement status sync.
+- **What-If Career Simulator** (`POST /api/eligibility/what-if-simulator`) & **Skill Gap Analyzer** (`POST /api/eligibility/skill-gap`).
+- **Real-Time Analytics & Leaderboard** (`GET /api/analytics/summary`):
+  - Department breakdowns, CGPA & backlog histograms, top skills, recruiter conversion stats, and readiness leaderboard.
+- **One-Click Exports & Bulk Cohort Import**:
+  - Styled `.xlsx` Excel and `.csv` exports + bulk `.csv`/`.xlsx` student ingestion.
 
 ---
 
 ## Local Setup & Execution
 
-### 1. Install Dependencies
 ```bash
-pip install -r requirements.txt
+# Run with Maven Wrapper (no global Maven install required)
+./mvnw spring-boot:run
+
+# Or on Windows
+mvnw.cmd spring-boot:run
 ```
 
-### 2. Run API Server
-```bash
-uvicorn main:app --reload --port 8000
-```
-
-The interactive Swagger API documentation will be available at:
-`http://localhost:8000/docs`
+Interactive Swagger API docs: `http://localhost:8000/docs`  
+Health endpoint: `http://localhost:8000/health`
 
 ---
 
-## Deploying to Render
+## Deploying to Render (Docker)
 
-1. Create a new **Web Service** on [Render](https://render.com).
-2. Connect this repository: `https://github.com/sanghavimaganti/Campus-Placement-Intelligence_backend.git`.
-3. Set the following settings:
-   - **Environment**: `Python`
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-4. (Optional) Set `DATABASE_URL` environment variable if connecting to an external MySQL or PostgreSQL database.
-5. Click **Deploy Web Service**.
+1. Connect `https://github.com/sanghavimaganti/Campus-Placement-Intelligence_backend` on [Render](https://render.com).
+2. Ensure **Environment** is set to **Docker** (uses the included multi-stage `Dockerfile` and `render.yaml`).
+3. Health Check Path: `/health`.
+4. (Optional) Add `DATABASE_URL` for managed PostgreSQL/MySQL persistence.

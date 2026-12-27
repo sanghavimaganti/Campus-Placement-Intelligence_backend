@@ -1,14 +1,24 @@
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-env/
-venv/
-ENV/
+# Maven & Java
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.jar
+*.war
+*.class
+*.log
+
+# Embedded H2 Database Files
+data/
+*.mv.db
+*.trace.db
 *.db
 *.sqlite3
+
+# Environment & IDE
 .env
 .DS_Store
 .idea/
+*.iml
 .vscode/
+.settings/
+.classpath
+.project
