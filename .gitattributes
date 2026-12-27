@@ -1,0 +1,3 @@
+# Ensure GitHub Linguist classifies the backend source as Java.
+*.java linguist-language=Java linguist-detectable=true
+*.csv linguist-detectable=false
